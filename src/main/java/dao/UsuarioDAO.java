@@ -1,20 +1,13 @@
 package dao;
 
 import models.Usuario;
-
 import java.util.List;
 
-public abstract class UsuarioDAO {
-
-    public abstract Usuario login(String correo, String password);
-
-    public abstract boolean insertar(Usuario u);
-
-    public abstract boolean registrar(Usuario usuario);
-
-    public abstract Usuario buscarPorId(int id);
-
-    public abstract Usuario findByEmail(String correo);
-
-    public abstract List<Usuario> listar();
+public interface UsuarioDAO {
+    Usuario login(String nombreUsuario, String password); // ahora por nombre
+    boolean insertar(Usuario u);
+    Usuario findByNombre(String nombre); // nuevo, para login
+    Usuario findByEmail(String email);
+    Usuario buscarPorId(int id);
+    List<Usuario> listar();
 }

@@ -23,7 +23,7 @@ public class RegistroController extends HttpServlet {
         String password = request.getParameter("password");
         String telefono = request.getParameter("telefono");
         String direccion = request.getParameter("direccion");
-        int rol = Integer.parseInt(request.getParameter("rol"));
+        int idRol = Integer.parseInt(request.getParameter("id_rol")); // ← CORREGIDO: id_rol
 
         Usuario u = new Usuario();
         u.setNombre(nombre);
@@ -31,14 +31,14 @@ public class RegistroController extends HttpServlet {
         u.setPassword(password);
         u.setTelefono(telefono);
         u.setDireccion(direccion);
-        u.setIdRol(rol);
+        u.setIdRol(idRol);
 
         boolean ok = usuarioDAO.insertar(u);
 
         if (ok) {
             HttpSession session = request.getSession();
             session.setAttribute("usuario", u);
-            response.sendRedirect("vistas/cliente/tienda.jsp");
+            response.sendRedirect("TiendaServlet"); // Redirige al servlet que carga productos
         } else {
             request.setAttribute("error", "Error al registrar usuario.");
             request.getRequestDispatcher("registro.jsp").forward(request, response);

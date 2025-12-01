@@ -1,76 +1,53 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: RAI2025
-  Date: 17/11/2025
-  Time: 9:37
-  To change this template use File | Settings | File Templates.
---%>
-<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="models.*" %>
 <!DOCTYPE html>
-<html lang="es">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Registro - Paula Producciones</title>
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <title>Registro</title>
 </head>
-
 <body>
 
-<%@ include file="components/navbar.jsp" %>
+<h2>Crear Cuenta</h2>
 
-<div class="container mt-5">
+<form action="RegistroController" method="post">
 
-    <div class="row justify-content-center">
-        <div class="col-md-6">
+    <label>Nombre:</label><br>
+    <input type="text" name="nombre" required><br><br>
 
-            <div class="card shadow">
-                <div class="card-body">
+    <label>Correo:</label><br>
+    <input type="email" name="correo" required><br><br>
 
-                    <h3 class="text-center">Crear Cuenta</h3>
-                    <hr>
+    <label>Teléfono:</label><br>
+    <input type="text" name="telefono"><br><br>
 
-                    <form action="RegistroController" method="post">
+    <label>Dirección:</label><br>
+    <textarea name="direccion"></textarea><br><br>
 
-                        <div class="mb-2">
-                            <label>Nombre:</label>
-                            <input type="text" name="nombre" class="form-control" required>
-                        </div>
+    <label>Contraseña:</label><br>
+    <input type="password" name="password" required><br><br>
 
-                        <div class="mb-2">
-                            <label>Correo:</label>
-                            <input type="email" name="correo" class="form-control" required>
-                        </div>
+    <%-- Los roles vienen desde la BD. Controlador debe enviarlos como "listaRoles" --%>
+    <label>Rol:</label><br>
+    <select name="id_rol">
+        <%
+            List<Modelo.Rol> roles = (List<Modelo.Rol>) request.getAttribute("listaRoles");
+            if (roles != null) {
+                for (Modelo.Rol r : roles) {
+        %>
+        <option value="<%= r.getId_rol() %>"><%= r.getNombre() %></option>
+        <%      }
+        }
+        %>
+    </select><br><br>
 
-                        <div class="mb-2">
-                            <label>Contraseña:</label>
-                            <input type="password" name="password" class="form-control" required>
-                        </div>
+    <button type="submit">Registrarse</button>
+</form>
 
-                        <div class="mb-2">
-                            <label>Teléfono:</label>
-                            <input type="text" name="telefono" class="form-control">
-                        </div>
-
-                        <div class="mb-2">
-                            <label>Dirección:</label>
-                            <textarea name="direccion" class="form-control"></textarea>
-                        </div>
-
-                        <button class="btn w-100" style="background:#28a745;color:white;">
-                            Registrar
-                        </button>
-
-                    </form>
-
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-</div>
+<%
+    String mensaje = (String) request.getAttribute("mensaje");
+    if(mensaje != null){
+%>
+<p style="color:green;"><%= mensaje %></p>
+<% } %>
 
 </body>
 </html>
-

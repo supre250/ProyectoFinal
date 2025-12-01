@@ -17,6 +17,16 @@ public class AdminController extends HttpServlet {
         public List<Producto> listarTodos() {
             return List.of();
         }
+
+        @Override
+        public Producto buscarPorId(int id) {
+            return null;
+        }
+
+        @Override
+        public boolean guardar(Producto p) {
+            return false;
+        }
     };
 
     @Override

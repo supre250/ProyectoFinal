@@ -17,7 +17,8 @@ public class CarritoDAO {
             ps.setInt(1, c.getIdUsuario());
             ps.setInt(2, c.getIdProducto());
             ps.setInt(3, c.getCantidad());
-            return ps.executeUpdate() > 0;
+            int filas = ps.executeUpdate();
+            return filas >= 0;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
