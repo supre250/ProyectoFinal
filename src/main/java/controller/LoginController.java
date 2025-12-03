@@ -1,7 +1,6 @@
 package controller;
 
 import dao.UsuarioDAO;
-import dao.UsuarioDAOImpl;
 import models.Usuario;
 
 import jakarta.servlet.ServletException;
@@ -12,37 +11,28 @@ import java.io.IOException;
 @WebServlet("/LoginController")
 public class LoginController extends HttpServlet {
 
-    private UsuarioDAO usuarioDAO = new UsuarioDAOImpl();
+    UsuarioDAO usuarioDAO = new UsuarioDAO();
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException, ServletException {
 
-        String nombreUsuario = request.getParameter("nombre_usuario"); // ← CAMBIADO
-        String password = request.getParameter("password");
+        String correo = req.getParameter("correo"); // Asegúrate que en el JSP el name sea "correo"
+        String password = req.getParameter("password");
 
-        // Buscar usuario por nombre (no por correo)
-        Usuario u = usuarioDAO.findAny(nombreUsuario); // ← Necesitas implementar este método
+        Usuario u = usuarioDAO.login(correo, password);
 
-        if (u != null) {
-            // En producción: compara hashes con bcrypt
-            if (u.getPassword().equals(password)) {
-                HttpSession session = request.getSession();
-                session.setAttribute("usuario", u);
-
-                // Redirigir según rol
-                if (u.getIdRol() == 1) {
-                    response.sendRedirect("vistas/admin/dashboard.jsp");
-                } else if (u.getIdRol() == 3) {
-                    response.sendRedirect("vistas/tecnico/soporte_dashboard.jsp");
-                } else {
-                    response.sendRedirect("TiendaServlet"); // ← Redirige a la tienda con productos
-                }
-                return;
-            }
+        if(u == null){
+            req.setAttribute("error", "Usuario o contraseña incorrectos");
+            req.getRequestDispatcher("login.jsp").forward(req, res);
+            return;
         }
 
-        request.setAttribute("error", "Nombre de usuario o contraseña incorrectos");
-        request.getRequestDispatcher("login.jsp").forward(request, response);
+        // Guardamos usuario en sesión
+        req.getSession().setAttribute("usuario", u);
+
+        // CORRECCIÓN IMPORTANTE:
+        // Redirigimos al controlador de productos para cargar el catálogo inmediatamente.
+        // No mandamos a un JSP directo, sino al Servlet.
+        res.sendRedirect("ProductoController?action=listar");
     }
 }

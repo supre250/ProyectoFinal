@@ -10,20 +10,16 @@ public class Usuario {
     private String direccion;
     private int idRol;
 
-    public Usuario() {}
+    public Usuario() {
+    }
 
-    public Usuario(int idUsuario, String nombre, String correo, String password,
-                   String telefono, String direccion, int idRol) {
+    public Usuario(int idUsuario, String nombre, String correo, String password, int idRol) {
         this.idUsuario = idUsuario;
         this.nombre = nombre;
         this.correo = correo;
         this.password = password;
-        this.telefono = telefono;
-        this.direccion = direccion;
         this.idRol = idRol;
     }
-
-    // GETTERS Y SETTERS
 
     public int getIdUsuario() { return idUsuario; }
     public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }

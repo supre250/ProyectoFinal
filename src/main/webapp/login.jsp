@@ -1,32 +1,42 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login</title>
+    <title>Login - Tienda</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-<h2>Iniciar Sesión</h2>
+<body class="d-flex justify-content-center align-items-center vh-100 bg-light">
 
-<form action="LoginController" method="post">
-    <label>Nombre de Usuario:</label><br>
-    <input type="text" name="nombre_usuario" required><br><br>
+<div class="card p-4 shadow" style="width: 350px;">
+    <h2 class="text-center mb-4">Iniciar Sesión</h2>
 
-    <label>Contraseña:</label><br>
-    <input type="password" name="password" required><br><br>
+    <form action="LoginController" method="post">
+        <div class="mb-3">
+            <label class="form-label">Correo:</label>
+            <input type="text" name="correo" class="form-control" required>
+        </div>
 
-    <button type="submit">Ingresar</button>
-</form>
+        <div class="mb-3">
+            <label class="form-label">Contraseña:</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
 
-<%-- Mostrar mensaje desde el controlador --%>
-<%
-    String error = (String) request.getAttribute("error");
-    if(error != null){
-%>
-<p style="color:red;"><%= error %></p>
-<% } %>
+        <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+    </form>
 
-<br>
-<a href="registro.jsp">Crear cuenta</a>
+    <%-- Uso de c:if en lugar de scriptlet --%>
+    <c:if test="${not empty error}">
+        <div class="alert alert-danger mt-3" role="alert">
+                ${error}
+        </div>
+    </c:if>
+
+    <div class="text-center mt-3">
+        <a href="registro.jsp">Crear cuenta nueva</a>
+    </div>
+</div>
 
 </body>
 </html>

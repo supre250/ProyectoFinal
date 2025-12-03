@@ -15,79 +15,31 @@ import java.util.List;
 @WebServlet("/CarritoController")
 public class CarritoController extends HttpServlet {
 
-    private CarritoDAO carritoDAO = new CarritoDAO();
-    private ProductoDAO productoDAO = new ProductoDAO() {
-        @Override
-        public List<Producto> listarTodos() {
-            return List.of();
-        }
-
-        @Override
-        public Producto buscarPorId(int id) {
-            return null;
-        }
-
-        @Override
-        public boolean guardar(Producto p) {
-            return false;
-        }
-    };
+    CarritoDAO carritoDAO = new CarritoDAO();
+    ProductoDAO productoDAO = new ProductoDAO();
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Agregar al carrito
-        HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("usuario") == null) {
-            response.sendRedirect("login.jsp");
-            return;
-        }
-        Usuario u = (Usuario) session.getAttribute("usuario");
-        int idProducto = Integer.parseInt(request.getParameter("id_producto"));
-        int cantidad = 1;
-        try {
-            String cParam = request.getParameter("cantidad");
-            if (cParam != null) cantidad = Integer.parseInt(cParam);
-        } catch (NumberFormatException ignored) {}
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException, ServletException {
+        Usuario u = (Usuario) req.getSession().getAttribute("usuario");
+        if(u==null){ res.sendRedirect("login.jsp"); return; }
 
-        Producto p = productoDAO.findById(idProducto);
-        if (p != null && p.getStock() >= cantidad) {
+        String action = req.getParameter("action");
+
+        if("agregar".equals(action)){
+            int idP=Integer.parseInt(req.getParameter("id"));
             Carrito c = new Carrito();
             c.setIdUsuario(u.getIdUsuario());
-            c.setIdProducto(idProducto);
-            c.setCantidad(cantidad);
+            c.setIdProducto(idP);
+            c.setCantidad(1);
+
             carritoDAO.agregar(c);
-        }
-
-        response.sendRedirect("CarritoController?action=ver");
-    }
-
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
-        String action = request.getParameter("action");
-        HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("usuario") == null) {
-            response.sendRedirect("login.jsp");
-            return;
-        }
-        Usuario u = (Usuario) session.getAttribute("usuario");
-
-        if ("ver".equals(action)) {
-            List<models.Carrito> items = carritoDAO.listarPorUsuario(u.getIdUsuario());
-            request.setAttribute("itemsCarrito", items);
-            request.getRequestDispatcher("vistas/cliente/carrito.jsp").forward(request, response);
-            return;
-        } else if ("vaciar".equals(action)) {
-            carritoDAO.vaciarPorUsuario(u.getIdUsuario());
-            response.sendRedirect("vistas/cliente/carrito.jsp");
-            return;
-        } else if ("eliminar".equals(action)) {
-            int id = Integer.parseInt(request.getParameter("id"));
-            carritoDAO.eliminar(id);
-            response.sendRedirect("CarritoController?action=ver");
+            res.sendRedirect("ProductoController?action=listar");
             return;
         }
 
-        response.sendRedirect("vistas/cliente/tienda.jsp");
+        if("ver".equals(action)){
+            req.setAttribute("items",carritoDAO.listarPorUsuario(u.getIdUsuario()));
+            req.getRequestDispatcher("vistas/carrito.jsp").forward(req,res);
+        }
     }
 }

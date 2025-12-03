@@ -16,22 +16,7 @@ import java.util.List;
 public class FacturaController extends HttpServlet {
 
     private CarritoDAO carritoDAO = new CarritoDAO();
-    private ProductoDAO productoDAO = new ProductoDAO() {
-        @Override
-        public List<Producto> listarTodos() {
-            return List.of();
-        }
-
-        @Override
-        public Producto buscarPorId(int id) {
-            return null;
-        }
-
-        @Override
-        public boolean guardar(Producto p) {
-            return false;
-        }
-    };
+    private ProductoDAO productoDAO = new ProductoDAO();
     private FacturaDAO facturaDAO = new FacturaDAO();
 
     @Override
@@ -52,21 +37,28 @@ public class FacturaController extends HttpServlet {
 
         double subtotal = 0.0;
         List<DetalleFactura> detalles = new ArrayList<>();
+
         for (Carrito c : items) {
-            Producto p = productobyIdSafe(c.getIdProducto());
-            if (p == null) continue;
+            // ✅ CORRECCIÓN AQUÍ: Usamos buscarPorId en lugar de guardar
+            Producto p = productoDAO.buscarPorId(c.getIdProducto());
+
+            if (p == null) continue; // Si el producto ya no existe, lo saltamos
+
             double sub = p.getPrecio() * c.getCantidad();
+
             DetalleFactura d = new DetalleFactura();
             d.setIdProducto(p.getIdProducto());
             d.setCantidad(c.getCantidad());
             d.setPrecioUnitario(p.getPrecio());
             d.setSubtotal(sub);
+
             detalles.add(d);
             subtotal += sub;
         }
 
-        double iva = Math.round(subtotal * 0.12 * 100.0) / 100.0; // ejemplo 12% IVA
-        double total = subtotal + iva;
+        // Redondeo a 2 decimales para evitar problemas de coma flotante
+        double iva = Math.round(subtotal * 0.12 * 100.0) / 100.0;
+        double total = Math.round((subtotal + iva) * 100.0) / 100.0;
 
         Factura f = new Factura();
         f.setIdUsuario(u.getIdUsuario());
@@ -75,18 +67,26 @@ public class FacturaController extends HttpServlet {
         f.setTotal(total);
 
         int idFactura = facturaDAO.crearFactura(f, detalles);
-        if (idFactura > 0) {
-            // vaciar carrito del usuario
-            carritoDAO.vaciarPorUsuario(u.getIdUsuario());
-            request.setAttribute("idFactura", idFactura);
-            request.getRequestDispatcher("vistas/cliente/factura_exito.jsp").forward(request, response);
-        } else {
-            request.setAttribute("error", "Error al generar la factura.");
-            request.getRequestDispatcher("vistas/cliente/carrito.jsp").forward(request, response);
-        }
-    }
 
-    private Producto productobyIdSafe(int id) {
-        return productoDAO.findById(id);
+        // Dentro del método doPost de FacturaController.java
+
+        if (idFactura > 0) {
+            carritoDAO.vaciarPorUsuario(u.getIdUsuario());
+
+            // Formatear fecha
+            String fechaStr = java.time.LocalDateTime.now()
+                    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+
+            // Pasar datos al JSP
+            request.setAttribute("idFactura", idFactura);
+            request.setAttribute("total", total);
+            request.setAttribute("subtotal", subtotal);
+            request.setAttribute("iva", iva);
+            request.setAttribute("fechaFactura", fechaStr);
+            request.setAttribute("usuario", u);
+
+            // También puedes pasar los detalles si quieres mostrar productos (opcional)
+            request.getRequestDispatcher("vistas/cliente/factura_exito.jsp").forward(request, response);
+        }
     }
 }

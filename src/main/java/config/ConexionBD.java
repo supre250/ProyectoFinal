@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 
 public class ConexionBD {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/sistemaventas?useSSL=false&serverTimezone=UTC";
+    private static final String URL = "jdbc:mysql://localhost:3306/sistemaproyecto?useSSL=false&serverTimezone=UTC";
     private static final String USER = "root";  // cambia si tu usuario es diferente
     private static final String PASS = "";      // coloca tu contraseña
 
